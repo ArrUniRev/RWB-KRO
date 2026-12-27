@@ -1,0 +1,1655 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ООО «РВБ» — Модуль учёта обезличенных товаров (Прототип)</title>
+  <style>
+
+    :root {
+      --primary: #6d28d9;
+      --primary-dark: #5b21b6;
+      --primary-light: #ede9fe;
+      --primary-border: #c4b5fd;
+      --bg: #f3f4f6;
+      --surface: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --success: #059669;
+      --success-bg: #d1fae5;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --warn: #d97706;
+      --warn-bg: #fef3c7;
+      --info: #2563eb;
+      --info-bg: #dbeafe;
+      --radius: 10px;
+      --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      font-size: 14px;
+    }
+    button { cursor: pointer; font-family: inherit; font-size: 13px; border: none; transition: 0.15s ease; }
+    input, select, textarea {
+      font-family: inherit; font-size: 13px; border: 1px solid #d1d5db;
+      border-radius: 6px; padding: 8px 10px; width: 100%; background: #fff; color: var(--text);
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(109,40,217,0.12); }
+
+    .topbar {
+      background: #1e1b4b;
+      color: #fff;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-badge {
+      background: linear-gradient(135deg, #9333ea, #ec4899);
+      color: #fff; font-weight: 800; padding: 5px 10px; border-radius: 6px; font-size: 13px; letter-spacing: 0.5px;
+    }
+    .brand-title { font-weight: 600; font-size: 14px; }
+    .brand-sub { font-size: 11px; color: #c7d2fe; }
+    .demo-bar {
+      display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
+      background: rgba(255,255,255,0.09); padding: 4px 8px; border-radius: 8px;
+    }
+    .demo-label { font-size: 11px; color: #c7d2fe; margin-right: 4px; font-weight: 600; }
+    .role-chip {
+      background: rgba(255,255,255,0.12); color: #e0e7ff; padding: 4px 9px;
+      border-radius: 5px; font-size: 11.5px; font-weight: 500;
+    }
+    .role-chip:hover { background: rgba(255,255,255,0.22); }
+    .role-chip.active { background: #a855f7; color: #fff; font-weight: 700; }
+    .user-info { display: flex; align-items: center; gap: 10px; font-size: 12px; }
+    .btn-logout {
+      background: rgba(239,68,68,0.2); color: #fecaca; padding: 5px 10px; border-radius: 6px; font-weight: 600;
+    }
+    .btn-logout:hover { background: #dc2626; color: #fff; }
+
+    .container { max-width: 1280px; margin: 18px auto; padding: 0 16px 40px; }
+    .nav-tabs {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px;
+      border-bottom: 1px solid var(--border); padding-bottom: 10px;
+    }
+    .nav-tab {
+      background: #fff; color: #374151; border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 7px; font-weight: 600; display: flex; align-items: center; gap: 6px;
+    }
+    .nav-tab:hover { border-color: var(--primary-border); color: var(--primary); }
+    .nav-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; }
+    .grid-2-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+    @media (max-width: 920px) {
+      .grid-2, .grid-2-eq { grid-template-columns: 1fr; }
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); margin-bottom: 16px;
+    }
+    .card-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); gap: 8px; flex-wrap: wrap;
+    }
+    .card-title { font-size: 15px; font-weight: 700; color: #111827; }
+    .card-sub { font-size: 12px; color: var(--muted); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 14px; border-radius: 7px; font-weight: 600;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover { background: #047857; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-outline { background: #fff; color: #374151; border: 1px solid #d1d5db; }
+    .btn-outline:hover { background: #f9fafb; border-color: #9ca3af; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .form-group { margin-bottom: 10px; }
+    .form-label { display: block; font-size: 12px; font-weight: 600; color: #374151; margin-bottom: 4px; }
+    .opt-tag { font-weight: 400; color: var(--muted); font-size: 11px; }
+
+    .banner {
+      padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; font-size: 12.5px;
+      display: flex; align-items: flex-start; gap: 10px; border: 1px solid transparent;
+    }
+    .banner-purple { background: var(--primary-light); border-color: var(--primary-border); color: #4c1d95; }
+    .banner-warn { background: var(--warn-bg); border-color: #fcd34d; color: #92400e; }
+    .banner-danger { background: var(--danger-bg); border-color: #fca5a5; color: #991b1b; }
+    .banner-success { background: var(--success-bg); border-color: #6ee7b7; color: #065f46; }
+    .banner-info { background: var(--info-bg); border-color: #93c5fd; color: #1e40af; }
+
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; white-space: nowrap;
+    }
+    .b-purple { background: var(--primary-light); color: var(--primary-dark); }
+    .b-green { background: var(--success-bg); color: #065f46; }
+    .b-red { background: var(--danger-bg); color: #991b1b; }
+    .b-amber { background: var(--warn-bg); color: #92400e; }
+    .b-blue { background: var(--info-bg); color: #1e40af; }
+    .b-gray { background: #f3f4f6; color: #374151; border: 1px solid #d1d5db; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: #f9fafb; font-weight: 700; color: #374151; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.3px; }
+    tr:hover td { background: #fafafa; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12px; }
+
+    .auth-wrap {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      padding: 20px; background: linear-gradient(135deg, #1e1b4b 0%, #4c1d95 55%, #7e22ce 100%);
+    }
+    .auth-card {
+      background: #fff; width: 100%; max-width: 460px; border-radius: 14px;
+      padding: 28px; box-shadow: 0 20px 40px rgba(0,0,0,0.28);
+    }
+    .auth-logo { text-align: center; margin-bottom: 18px; }
+    .auth-logo .brand-badge { display: inline-block; font-size: 15px; padding: 6px 14px; margin-bottom: 8px; }
+    .auth-logo h1 { font-size: 18px; color: #111827; }
+    .auth-logo p { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .demo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 10px; }
+    .demo-btn {
+      background: #f9fafb; border: 1px solid #d1d5db; border-radius: 7px;
+      padding: 8px; text-align: left; color: #111827;
+    }
+    .demo-btn:hover { border-color: var(--primary); background: var(--primary-light); }
+    .demo-btn strong { display: block; font-size: 12px; color: var(--primary-dark); }
+    .demo-btn span { font-size: 11px; color: var(--muted); }
+
+    .label-box {
+      border: 2px dashed #9ca3af; border-radius: 8px; padding: 14px;
+      background: #fff; max-width: 340px; margin: 0 auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .label-top { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; border-bottom: 1.5px solid #111; padding-bottom: 4px; margin-bottom: 8px; }
+    .label-code { text-align: center; font-weight: 800; font-size: 14px; letter-spacing: 0.5px; margin: 6px 0; }
+    .label-meta { font-size: 11px; color: #1f2937; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; border-top: 1px solid #d1d5db; padding-top: 6px; }
+
+    .timeline { list-style: none; border-left: 2px solid var(--primary-border); margin-left: 8px; padding-left: 16px; }
+    .timeline li { position: relative; margin-bottom: 12px; }
+    .timeline li::before {
+      content: ""; position: absolute; left: -22px; top: 4px;
+      width: 10px; height: 10px; border-radius: 50%; background: var(--primary); border: 2px solid #fff; box-shadow: 0 0 0 1px var(--primary);
+    }
+
+    .cand-card {
+      border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 10px;
+      background: #fff; transition: 0.15s;
+    }
+    .cand-card.top { border-color: var(--success); background: #f0fdf4; }
+    .score-pill {
+      font-weight: 800; font-size: 13px; padding: 3px 9px; border-radius: 6px;
+      background: var(--success); color: #fff;
+    }
+    .score-pill.mid { background: var(--warn); }
+    .score-pill.low { background: #6b7280; }
+    .breakdown { display: flex; flex-wrap: wrap; gap: 5px; margin: 7px 0; }
+    .breakdown span {
+      font-size: 11px; padding: 2px 7px; border-radius: 4px; background: #fff; border: 1px solid #d1d5db; color: #374151;
+    }
+    .breakdown span.hit { background: #ede9fe; border-color: #c4b5fd; color: #5b21b6; font-weight: 600; }
+
+    .kpi-card { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); }
+    .kpi-label { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 24px; font-weight: 800; color: #111827; margin-top: 4px; }
+    .kpi-hint { font-size: 11px; color: var(--success); margin-top: 2px; }
+    .bar-row { margin-bottom: 10px; }
+    .bar-head { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; font-weight: 600; }
+    .bar-track { height: 12px; background: #e5e7eb; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, #7c3aed, #a855f7); border-radius: 999px; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(17,24,39,0.55);
+      display: flex; align-items: center; justify-content: center; z-index: 100; padding: 16px;
+    }
+    .modal {
+      background: #fff; border-radius: 12px; max-width: 520px; width: 100%;
+      padding: 20px; box-shadow: 0 20px 45px rgba(0,0,0,0.3); max-height: 90vh; overflow-y: auto;
+    }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: #111827; color: #fff;
+      padding: 10px 16px; border-radius: 8px; font-size: 13px; font-weight: 500;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25); z-index: 200; max-width: 380px;
+    }
+    .hidden { display: none !important; }
+    .photo-thumb { width: 72px; height: 72px; border-radius: 6px; border: 1px solid var(--border); object-fit: cover; background: #f9fafb; }
+    .queue-item {
+      padding: 9px 11px; border: 1px solid var(--border); border-radius: 7px; margin-bottom: 7px;
+      cursor: pointer; background: #fff;
+    }
+    .queue-item:hover { border-color: var(--primary-border); }
+    .queue-item.selected { border-color: var(--primary); background: var(--primary-light); }
+
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="modal-root"></div>
+  <div id="toast-root"></div>
+
+  <script>
+function makeDemoSvgPhoto(title, subtitle, color) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="220" height="160" viewBox="0 0 220 160">
+        <rect width="220" height="160" fill="${color}" rx="8"/>
+        <rect x="14" y="14" width="192" height="132" fill="#ffffff" fill-opacity="0.9" rx="6"/>
+        <circle cx="110" cy="64" r="24" fill="${color}" fill-opacity="0.25"/>
+        <path d="M96 64 L106 74 L126 54" stroke="${color}" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <text x="110" y="108" text-anchor="middle" font-family="Arial" font-size="13" font-weight="bold" fill="#111827">${title}</text>
+        <text x="110" y="126" text-anchor="middle" font-family="Arial" font-size="11" fill="#4b5563">${subtitle}</text>
+        <text x="110" y="142" text-anchor="middle" font-family="monospace" font-size="9" fill="#059669">Изображение товара</text>
+      </svg>`;
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+
+    const DB = {
+
+      roles: [
+        { role_id: 1, role_code: "REPACK", title: "Сотрудник переупаковки", tabs: ["register"] },
+        { role_id: 2, role_code: "WAREHOUSE", title: "Сотрудник склада / сортировки", tabs: ["register"] },
+        { role_id: 3, role_code: "PVZ", title: "Оператор ПВЗ", tabs: ["pvz", "register"] },
+        { role_id: 4, role_code: "KRO", title: "Специалист КРО", tabs: ["kro"] },
+        { role_id: 5, role_code: "MANAGER", title: "Руководитель смены / участка", tabs: ["analytics", "tares"] },
+        { role_id: 6, role_code: "ADMIN", title: "Администратор системы", tabs: ["admin_audit", "admin_users", "admin_nsi"] }
+      ],
+
+      logistics_nodes: [
+        { node_id: 1, node_code: "SC04", node_type: "SC", parent_sc_id: 1, name: "СЦ Коледино-Локальный (SC04)" },
+        { node_id: 2, node_code: "PVZ-1482", node_type: "PVZ", parent_sc_id: 1, name: "ПВЗ Подольск, ул. Кирова, 18" },
+        { node_id: 3, node_code: "PVZ-1495", node_type: "PVZ", parent_sc_id: 1, name: "ПВЗ Климовск, пр-т 50-летия Октября" },
+        { node_id: 4, node_code: "PVZ-1510", node_type: "PVZ", parent_sc_id: 1, name: "ПВЗ Щербинка, ул. Спортивная, 4" }
+      ],
+
+      problem_tares: [
+        { tare_id: 1, tare_barcode: "TARA-SC04-012", node_id: 1, status: "OPEN" },
+        { tare_id: 2, tare_barcode: "TARA-SC04-013", node_id: 1, status: "IN_TRANSIT" },
+        { tare_id: 3, tare_barcode: "TARA-SC04-014", node_id: 1, status: "OPEN" }
+      ],
+
+      users: [
+        { user_id: 1, employee_id: "EMP-104215", role_id: 1, node_id: 1, is_active: true, pass: "demo123456" },
+        { user_id: 2, employee_id: "EMP-208411", role_id: 2, node_id: 1, is_active: true, pass: "demo123456" },
+        { user_id: 3, employee_id: "EMP-315092", role_id: 3, node_id: 2, is_active: true, pass: "demo123456" },
+        { user_id: 4, employee_id: "EMP-482910", role_id: 4, node_id: 1, is_active: true, pass: "demo123456" },
+        { user_id: 5, employee_id: "EMP-500112", role_id: 5, node_id: 1, is_active: true, pass: "demo123456" },
+        { user_id: 6, employee_id: "EMP-000001", role_id: 6, node_id: 1, is_active: true, pass: "admin123456!" }
+      ],
+
+      incidents: [
+        {
+          incident_id: 18,
+          temp_barcode: "OBZ-SC04-261225-000018",
+          node_id: 1,
+          tare_id: 1,
+          area_code: "REPACK",
+          box_number: "BOX-849201",
+          route_number: "R-88412",
+          pvz_hint: "PVZ-1482",
+          workstation_code: "TBL-14",
+          extra_attributes: { description: "Кроссовки белые размер 41 текстиль в порванном пакете" },
+          status: "IN_KRO",
+          created_at: "2026-12-25T08:15:00+03:00",
+          created_by: 1
+        },
+        {
+          incident_id: 19,
+          temp_barcode: "OBZ-SC04-261225-000019",
+          node_id: 1,
+          tare_id: 2,
+          area_code: "SORT",
+          box_number: "",
+          route_number: "R-88430",
+          pvz_hint: "PVZ-1495",
+          workstation_code: "SQ-07",
+          extra_attributes: { description: "Термокружка стальная черная матовая 500 мл без этикетки" },
+          status: "IN_KRO",
+          created_at: "2026-12-25T09:05:00+03:00",
+          created_by: 2
+        },
+        {
+          incident_id: 20,
+          temp_barcode: "OBZ-SC04-261225-000020",
+          node_id: 1,
+          tare_id: 1,
+          area_code: "STOCK",
+          box_number: "",
+          route_number: "",
+          pvz_hint: "",
+          workstation_code: "SQ-02",
+          extra_attributes: { description: "Чехол силиконовый прозрачный без маркировки и упаковки" },
+          status: "IN_KRO",
+          created_at: "2026-12-25T09:40:00+03:00",
+          created_by: 2
+        },
+
+        {
+          incident_id: 15, temp_barcode: "OBZ-SC04-261224-000015", node_id: 1, tare_id: 2, area_code: "REPACK",
+          box_number: "BOX-841010", route_number: "R-88301", pvz_hint: "PVZ-1482", workstation_code: "TBL-08",
+          extra_attributes: { description: "Худи синее хлопок размер M" }, status: "IDENTIFIED",
+          created_at: "2026-12-24T11:10:00+03:00", created_by: 1
+        },
+        {
+          incident_id: 16, temp_barcode: "OBZ-SC04-261224-000016", node_id: 1, tare_id: 2, area_code: "PVZ",
+          box_number: "BOX-841220", route_number: "R-88315", pvz_hint: "PVZ-1495", workstation_code: "PVZ-1495",
+          extra_attributes: { description: "Фен компактный дорожный розовый" }, status: "IDENTIFIED",
+          created_at: "2026-12-24T13:20:00+03:00", created_by: 3
+        },
+        {
+          incident_id: 17, temp_barcode: "OBZ-SC04-261224-000017", node_id: 1, tare_id: 2, area_code: "SORT",
+          box_number: "", route_number: "", pvz_hint: "", workstation_code: "SQ-11",
+          extra_attributes: { description: "Кабель USB без маркировки" }, status: "UNIDENTIFIED",
+          created_at: "2026-12-24T15:00:00+03:00", created_by: 2
+        }
+      ],
+
+      barcode_history: [
+        { event_id: 101, incident_id: 18, tare_id: 1, node_id: 1, employee_id: "EMP-104215", event_type: "CREATED", event_time: "2026-12-25 08:15:12", comment: "Автоподстановка переупаковки: стол TBL-14, короб BOX-849201" },
+        { event_id: 102, incident_id: 18, tare_id: 1, node_id: 1, employee_id: "EMP-104215", event_type: "BOUND_TARE", event_time: "2026-12-25 08:15:28", comment: "Помещено в тару TARA-SC04-012" },
+        { event_id: 103, incident_id: 18, tare_id: 1, node_id: 1, employee_id: "EMP-482910", event_type: "KRO_RECEIVED", event_time: "2026-12-25 09:50:04", comment: "Тара принята в зоне КРО СЦ SC04" },
+        { event_id: 104, incident_id: 19, tare_id: 2, node_id: 1, employee_id: "EMP-208411", event_type: "CREATED", event_time: "2026-12-25 09:05:41", comment: "Зарегистрировано на сортировке SQ-07" },
+        { event_id: 105, incident_id: 20, tare_id: 1, node_id: 1, employee_id: "EMP-208411", event_type: "CREATED", event_time: "2026-12-25 09:40:19", comment: "Зарегистрировано на складе SQ-02" },
+        { event_id: 95, incident_id: 15, tare_id: 2, node_id: 1, employee_id: "EMP-482910", event_type: "IDENTIFIED", event_time: "2026-12-24 11:22:00", comment: "Оформлен акт ДОК-4, новый ШК WB-4092817263" },
+        { event_id: 96, incident_id: 16, tare_id: 2, node_id: 1, employee_id: "EMP-482910", event_type: "IDENTIFIED", event_time: "2026-12-24 13:34:00", comment: "Оформлен акт ДОК-4, новый ШК WB-4092817991" },
+        { event_id: 97, incident_id: 17, tare_id: 2, node_id: 1, employee_id: "EMP-482910", event_type: "UNIDENTIFIED", event_time: "2026-12-24 15:25:00", comment: "Оформлен акт ДОК-5 (недостаточно признаков)" }
+      ],
+
+      lost_requests: [
+        {
+          request_id: 501,
+          pvz_node_id: 2,
+          route_number: "R-88412",
+          client_id: "CL-9034182",
+          expected_sku: "184920311",
+          description: "Недостача в коробе: кроссовки белые текстиль размер 41, пакет был повреждён",
+          status: "OPEN",
+          created_at: "2026-12-25T09:10:00+03:00"
+        },
+        {
+          request_id: 502,
+          pvz_node_id: 3,
+          route_number: "R-88430",
+          client_id: "CL-9051204",
+          expected_sku: "219400825",
+          description: "Недостача по рейсу: термокружка черная стальная 500 мл матовая",
+          status: "OPEN",
+          created_at: "2026-12-25T09:30:00+03:00"
+        },
+        {
+          request_id: 503,
+          pvz_node_id: 2,
+          route_number: "R-88419",
+          client_id: "CL-9012771",
+          expected_sku: "145009112",
+          description: "Кроссовки спортивные черные размер 43",
+          status: "OPEN",
+          created_at: "2026-12-23T14:20:00+03:00"
+        },
+        {
+          request_id: 504,
+          pvz_node_id: 4,
+          route_number: "R-88412",
+          client_id: "CL-9088441",
+          expected_sku: "309118200",
+          description: "Рюкзак городской серый нейлон",
+          status: "OPEN",
+          created_at: "2026-12-25T08:50:00+03:00"
+        }
+      ],
+
+      media_files: [
+        {
+          media_id: 1, incident_id: null, request_id: 501,
+          s3_key: "pvz/2026/12/req_501_sneakers.jpg", mime_type: "image/jpeg", size_bytes: 412800,
+          uploaded_at: "2026-12-25 09:10:15",
+          preview: makeDemoSvgPhoto("Кроссовки белые 41", "SKU 184920311 • PVZ-1482", "#7c3aed")
+        },
+        {
+          media_id: 2, incident_id: null, request_id: 502,
+          s3_key: "pvz/2026/12/req_502_thermo.jpg", mime_type: "image/jpeg", size_bytes: 368400,
+          uploaded_at: "2026-12-25 09:30:22",
+          preview: makeDemoSvgPhoto("Термокружка 500 мл", "SKU 219400825 • PVZ-1495", "#2563eb")
+        }
+      ],
+
+      resolution_acts: [
+        {
+          act_id: 1, incident_id: 15, matched_request_id: null, closed_by: 4,
+          act_type: "DOK-4", restored_sku: "190223410", new_barcode: "WB-4092817263",
+          closed_at: "2026-12-24T11:22:00+03:00", duration_min: 12, reason: ""
+        },
+        {
+          act_id: 2, incident_id: 16, matched_request_id: null, closed_by: 4,
+          act_type: "DOK-4", restored_sku: "281994002", new_barcode: "WB-4092817991",
+          closed_at: "2026-12-24T13:34:00+03:00", duration_min: 14, reason: ""
+        },
+        {
+          act_id: 3, incident_id: 17, matched_request_id: null, closed_by: 4,
+          act_type: "DOK-5", restored_sku: "", new_barcode: "",
+          closed_at: "2026-12-24T15:25:00+03:00", duration_min: 25, reason: "Отсутствуют опознавательные признаки и совпадения по заявкам"
+        }
+      ]
+    };
+
+    const state = {
+      currentUser: null,
+      activeTab: null,
+      failedAttempts: 0,
+      lockUntil: 0,
+      loginEmpId: "EMP-104215",
+      loginPass: "demo123456",
+      loginError: "",
+      lastPrintedIncident: DB.incidents[0],
+      selectedKroIncidentId: 18,
+      kroScanInput: "OBZ-SC04-261225-000018",
+      kroScanError: "",
+      pvzPhotoPreview: makeDemoSvgPhoto("Фото товара ПВЗ", "JPEG • 420 КБ", "#059669"),
+      pvzPhotoName: "pvz_item_photo.jpg",
+      pvzPhotoSize: 430080,
+      auditFilter: "",
+      nextSeq: 21,
+      nextEventId: 106,
+      nextReqId: 505,
+      nextActId: 4,
+      nextMediaId: 3
+    };
+
+    function getRole(role_id) { return DB.roles.find(r => r.role_id === role_id); }
+    function getNode(node_id) { return DB.logistics_nodes.find(n => n.node_id === node_id); }
+    function getTare(tare_id) { return DB.problem_tares.find(t => t.tare_id === tare_id); }
+    function getUser(user_id) { return DB.users.find(u => u.user_id === user_id); }
+
+    function nowFormatted() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
+
+    function showToast(msg) {
+      const root = document.getElementById("toast-root");
+      root.innerHTML = `<div class="toast">${msg}</div>`;
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { root.innerHTML = ""; }, 3200);
+    }
+
+    function renderBarcodeSvg(code) {
+      let x = 8;
+      let bars = "";
+      for (let i = 0; i < code.length; i++) {
+        const ch = code.charCodeAt(i);
+        const w1 = (ch % 3) + 1;
+        const g1 = ((ch >> 2) % 2) + 1;
+        const w2 = ((ch >> 3) % 2) + 1;
+        const g2 = ((ch >> 4) % 2) + 2;
+        bars += `<rect x="${x}" y="4" width="${w1}" height="44" fill="#111"/>`;
+        x += w1 + g1;
+        bars += `<rect x="${x}" y="4" width="${w2}" height="44" fill="#111"/>`;
+        x += w2 + g2;
+      }
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${x + 8} 52" style="width:100%;height:54px;display:block;">${bars}</svg>`;
+    }
+
+    function runMatchingEngine(incident) {
+      const incNode = getNode(incident.node_id);
+      const incScId = incNode ? incNode.parent_sc_id : 1;
+      const incTime = new Date(incident.created_at).getTime();
+      const incWords = (incident.extra_attributes?.description || "")
+        .toLowerCase().replace(/[^а-яa-z0-9\s]/gi, " ").split(/\s+/).filter(w => w.length >= 3);
+
+      const candidates = DB.lost_requests
+        .filter(req => req.status === "OPEN")
+        .map(req => {
+          const reqNode = getNode(req.pvz_node_id);
+          const sameSc = reqNode && reqNode.parent_sc_id === incScId;
+          const diffDays = Math.abs(incTime - new Date(req.created_at).getTime()) / (1000 * 60 * 60 * 24);
+          if (!sameSc || diffDays > 7) return null;
+
+          const mRoute = (incident.route_number && req.route_number && incident.route_number.trim().toUpperCase() === req.route_number.trim().toUpperCase()) ? 1 : 0;
+          const sRoute = Math.round(45 * mRoute);
+
+          let mPvz = 0;
+          if (incident.pvz_hint && reqNode && incident.pvz_hint === reqNode.node_code) mPvz = 1;
+          else if (sameSc) mPvz = 0.5;
+          const sPvz = Math.round(25 * mPvz);
+
+          let mTime = 0.2;
+          if (diffDays <= 1) mTime = 1;
+          else if (diffDays <= 3) mTime = 0.5;
+          const sTime = Math.round(15 * mTime);
+
+          const reqWords = (req.description || "").toLowerCase().replace(/[^а-яa-z0-9\s]/gi, " ").split(/\s+/).filter(w => w.length >= 3);
+          let mText = 0;
+          if (incWords.length > 0 && reqWords.length > 0) {
+            let hits = 0;
+            incWords.forEach(w => { if (reqWords.some(rw => rw.startsWith(w.slice(0,4)) || w.startsWith(rw.slice(0,4)))) hits++; });
+            mText = Math.min(1, hits / Math.min(incWords.length, 4));
+          }
+          const sText = Math.round(15 * mText);
+
+          const total = Math.min(100, sRoute + sPvz + sTime + sText);
+          const media = DB.media_files.find(m => m.request_id === req.request_id);
+          return { req, reqNode, total, sRoute, sPvz, sTime, sText, media };
+        })
+        .filter(Boolean)
+        .sort((a, b) => b.total - a.total)
+        .slice(0, 10);
+
+      return candidates;
+    }
+
+    function statusBadge(status) {
+      const map = {
+        NEW: ["Новая", "b-blue"],
+        IN_TARE: ["В таре", "b-purple"],
+        IN_KRO: ["На разборе КРО", "b-amber"],
+        IDENTIFIED: ["Опознана (ДОК-4)", "b-green"],
+        UNIDENTIFIED: ["Не опознана (ДОК-5)", "b-red"],
+        OPEN: ["Открыта", "b-blue"],
+        MATCHED: ["Сопоставлена", "b-green"],
+        IN_TRANSIT: ["В пути в КРО", "b-amber"],
+        CLOSED: ["Закрыта", "b-gray"]
+      };
+      const [label, cls] = map[status] || [status, "b-gray"];
+      return `<span class="badge ${cls}">${label}</span>`;
+    }
+
+    function loginByUser(user) {
+      if (!user.is_active) {
+        state.loginError = `Учётная запись ${user.employee_id} деактивирована (is_active = false). Доступ запрещён.`;
+        render();
+        return;
+      }
+      state.currentUser = user;
+      state.loginError = "";
+      state.failedAttempts = 0;
+      const role = getRole(user.role_id);
+      state.activeTab = role.tabs[0];
+      render();
+      showToast(`Выполнен вход: ${user.employee_id} (${role.title})`);
+    }
+
+    function handleLoginSubmit(e) {
+      e.preventDefault();
+      if (Date.now() < state.lockUntil) {
+        state.loginError = "Учётная запись временно заблокирована на 15 минут (превышен лимит 5 ошибок).";
+        render();
+        return;
+      }
+      const empId = document.getElementById("login-emp").value.trim().toUpperCase();
+      const pass = document.getElementById("login-pass").value;
+      state.loginEmpId = empId;
+      state.loginPass = pass;
+      const user = DB.users.find(u => u.employee_id === empId && u.pass === pass);
+      if (!user) {
+        state.failedAttempts++;
+        if (state.failedAttempts >= 5) {
+          state.lockUntil = Date.now() + 15 * 60 * 1000;
+          state.loginError = "5 неудачных попыток подряд! Вход заблокирован на 15 минут (политика ИБ).";
+        } else {
+          state.loginError = `Неверный ID сотрудника или пароль (попытка ${state.failedAttempts} из 5).`;
+        }
+        render();
+        return;
+      }
+      loginByUser(user);
+    }
+
+    function switchDemoRole(roleCode) {
+      const role = DB.roles.find(r => r.role_code === roleCode);
+      const user = DB.users.find(u => u.role_id === role.role_id);
+      if (user) {
+        if (!user.is_active) user.is_active = true;
+        loginByUser(user);
+      }
+    }
+
+    function logout() {
+      state.currentUser = null;
+      state.activeTab = null;
+      render();
+      showToast("Сеанс завершён.");
+    }
+
+    function renderAuthScreen() {
+      return `
+        <div class="auth-wrap">
+          <div class="auth-card">
+            <div class="auth-logo">
+              <div class="brand-badge">ООО «РВБ» • WMS</div>
+              <h1>Модуль учёта обезличенных товаров</h1>
+              <p>Вход по идентификатору сотрудника • Демонстрация</p>
+            </div>
+            ${state.loginError ? `<div class="banner banner-danger">${state.loginError}</div>` : ""}
+            <form onsubmit="handleLoginSubmit(event)">
+              <div class="form-group">
+                <label class="form-label">ID сотрудника (из WMS Core)</label>
+                <input id="login-emp" value="${state.loginEmpId}" placeholder="Например: EMP-104215" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Пароль (хеш bcrypt, минимум 10 символов)</label>
+                <input id="login-pass" type="password" value="${state.loginPass}" required />
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%;margin-top:4px;">Войти в систему</button>
+            </form>
+
+            <div style="margin-top:18px;padding-top:14px;border-top:1px dashed #d1d5db;">
+              <div style="font-size:12px;font-weight:700;color:#4c1d95;margin-bottom:4px;">
+                Демо-режим для защиты ВКР (быстрый вход по роли)
+              </div>
+              <div style="font-size:11px;color:#6b7280;margin-bottom:8px;">
+                Нажмите на любую из 6 ролей матрицы доступа, чтобы сразу открыть нужный АРМ:
+              </div>
+              <div class="demo-grid">
+                <button class="demo-btn" onclick="switchDemoRole('REPACK')"><strong>1. Переупаковка</strong><span>EMP-104215 • Автоподстановка</span></button>
+                <button class="demo-btn" onclick="switchDemoRole('WAREHOUSE')"><strong>2. Склад / Сортировка</strong><span>EMP-208411 • СЦ SC04</span></button>
+                <button class="demo-btn" onclick="switchDemoRole('PVZ')"><strong>3. Оператор ПВЗ</strong><span>EMP-315092 • PVZ-1482</span></button>
+                <button class="demo-btn" onclick="switchDemoRole('KRO')"><strong>4. Специалист КРО</strong><span>EMP-482910 • Автоподбор</span></button>
+                <button class="demo-btn" onclick="switchDemoRole('MANAGER')"><strong>5. Руководитель смены</strong><span>EMP-500112 • Отчёты СЦ</span></button>
+                <button class="demo-btn" onclick="switchDemoRole('ADMIN')"><strong>6. Администратор</strong><span>EMP-000001 • Аудит / НСИ</span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleRegisterIncident(e) {
+      e.preventDefault();
+      const role = getRole(state.currentUser.role_id);
+      const tareId = Number(document.getElementById("reg-tare").value);
+      const customTare = document.getElementById("reg-tare-scan").value.trim();
+      if (customTare && !customTare.toUpperCase().startsWith("TARA-")) {
+        showToast("Проверьте код тары. Он должен начинаться с TARA-");
+        return;
+      }
+      const area = document.getElementById("reg-area").value;
+      const box = document.getElementById("reg-box").value.trim();
+      const route = document.getElementById("reg-route").value.trim();
+      const ws = document.getElementById("reg-ws").value.trim();
+      const desc = document.getElementById("reg-desc").value.trim();
+
+      const seq = String(state.nextSeq++).padStart(6, "0");
+      const node = getNode(state.currentUser.node_id);
+      const nodeCode = node.node_type === "SC" ? node.node_code : "SC04";
+      const tempBarcode = `OBZ-${nodeCode}-261225-${seq}`;
+      const newInc = {
+        incident_id: state.nextSeq + 10,
+        temp_barcode: tempBarcode,
+        node_id: state.currentUser.node_id,
+        tare_id: tareId,
+        area_code: area,
+        box_number: box,
+        route_number: route,
+        pvz_hint: node.node_type === "PVZ" ? node.node_code : (route === "R-88412" ? "PVZ-1482" : ""),
+        workstation_code: ws,
+        extra_attributes: { description: desc || "Без доп. описания (быстрая регистрация)" },
+        status: "IN_KRO",
+        created_at: new Date().toISOString(),
+        created_by: state.currentUser.user_id
+      };
+      DB.incidents.unshift(newInc);
+      const tare = getTare(tareId);
+      DB.barcode_history.unshift({
+        event_id: state.nextEventId++,
+        incident_id: newInc.incident_id,
+        tare_id: tareId,
+        node_id: state.currentUser.node_id,
+        employee_id: state.currentUser.employee_id,
+        event_type: "CREATED",
+        event_time: nowFormatted(),
+        comment: `Регистрация (${area}), тара ${tare.tare_barcode}${box ? ", короб " + box : ""}`
+      });
+      state.lastPrintedIncident = newInc;
+      state.selectedKroIncidentId = newInc.incident_id;
+      state.kroScanInput = newInc.temp_barcode;
+      render();
+      showToast(`Сформирован временный ШК ${tempBarcode} и записан в журнал!`);
+    }
+
+    function renderRegisterTab() {
+      const role = getRole(state.currentUser.role_id);
+      const isRepack = role.role_code === "REPACK";
+      const isPvz = role.role_code === "PVZ";
+      const node = getNode(state.currentUser.node_id);
+      const openTares = DB.problem_tares.filter(t => t.status !== "CLOSED");
+      const last = state.lastPrintedIncident;
+      const lastTare = last ? getTare(last.tare_id) : null;
+      const lastNode = last ? getNode(last.node_id) : null;
+
+      return `
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Быстрая регистрация обезличенного товара</div>
+                <div class="card-sub">Узел: ${node.node_code} • Исполнитель: ${state.currentUser.employee_id} • Проверьте код тары</div>
+              </div>
+              <span class="badge b-purple">${role.title}</span>
+            </div>
+
+            ${isRepack ? `
+              <div class="banner banner-purple">
+                <div>
+                  <strong>Сведения об открытом коробе</strong><br/>
+                  Рабочий стол <b>TBL-14</b> • Открытый короб <b>BOX-849201</b> • Связанный рейс <b>R-88412</b>. Данные заполнены автоматически.
+                </div>
+              </div>
+            ` : `
+              <div class="banner banner-info">
+                <div>Все дополнительные поля (короб, рейс, приметы) являются <b>необязательными</b> — заполняйте их только при наличии сведений.</div>
+              </div>
+            `}
+
+            <form onsubmit="handleRegisterIncident(event)">
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Участок обнаружения</label>
+                  <select id="reg-area">
+                    <option value="REPACK" ${isRepack ? "selected" : ""}>REPACK — Переупаковка</option>
+                    <option value="SORT" ${role.role_code === "WAREHOUSE" ? "selected" : ""}>SORT — Сортировка</option>
+                    <option value="STOCK">STOCK — Адресное хранение</option>
+                    <option value="PVZ" ${isPvz ? "selected" : ""}>PVZ — Пункт выдачи заказов</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Рекомендуемая проблемная тара</label>
+                  <select id="reg-tare">
+                    ${openTares.map(t => `<option value="${t.tare_id}">${t.tare_barcode} (${t.status})</option>`).join("")}
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Скан штрихкода тары <span class="opt-tag">(проверка префикса TARA-)</span></label>
+                <input id="reg-tare-scan" placeholder="Оставьте пустым для автоподстановки или введите TARA-SC04-012" />
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Номер короба <span class="opt-tag">(необязательно)</span></label>
+                  <input id="reg-box" value="${isRepack ? "BOX-849201" : ""}" placeholder="BOX-..." />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Номер рейса <span class="opt-tag">(необязательно)</span></label>
+                  <input id="reg-route" value="${isRepack ? "R-88412" : ""}" placeholder="R-..." />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Стол / «квадрат» <span class="opt-tag">(необязательно)</span></label>
+                  <input id="reg-ws" value="${isRepack ? "TBL-14" : (isPvz ? node.node_code : "SQ-07")}" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Ключ идемпотентности ТСД</label>
+                  <input value="IDEM-${Date.now().toString().slice(-6)}" disabled style="background:#f9fafb;color:#6b7280;" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Внешние приметы / комментарий (JSONB) <span class="opt-tag">(необязательно)</span></label>
+                <textarea id="reg-desc" rows="2" placeholder="Например: кроссовки белые 41 размер, пакет порван"></textarea>
+              </div>
+
+              <button type="submit" class="btn btn-primary" style="width:100%;">
+                Зарегистрировать товар и сформировать временный ШК
+              </button>
+            </form>
+          </div>
+
+          <div>
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Макет термоэтикетки (58×40 мм)</div>
+                  <div class="card-sub">Формат Code 128 • Префикс OBZ-</div>
+                </div>
+                <button class="btn btn-outline btn-sm" onclick="showToast('Задание отправлено на термопринтер этикеток (Code 128)')">Печать этикетки</button>
+              </div>
+              ${last ? `
+                <div class="label-box">
+                  <div class="label-top">
+                    <span>ООО «РВБ» • ВРЕМЕННЫЙ ШК</span>
+                    <span>${lastNode ? lastNode.node_code : "SC04"}</span>
+                  </div>
+                  ${renderBarcodeSvg(last.temp_barcode)}
+                  <div class="label-code">${last.temp_barcode}</div>
+                  <div class="label-meta">
+                    <div><b>Тара:</b> ${lastTare ? lastTare.tare_barcode : "-"}</div>
+                    <div><b>Участок:</b> ${last.area_code}</div>
+                    <div><b>Короб:</b> ${last.box_number || "—"}</div>
+                    <div><b>Стол/Зона:</b> ${last.workstation_code || "—"}</div>
+                  </div>
+                </div>
+                <div style="margin-top:12px;font-size:12px;color:#065f46;text-align:center;">
+                  Уберите товар в тару <b>${lastTare ? lastTare.tare_barcode : ""}</b>. Событие добавлено в неизменяемый журнал.
+                </div>
+              ` : ""}
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Последние регистрации узла</div>
+                <span class="badge b-gray">Всего: ${DB.incidents.length}</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Временный ШК</th><th>Участок</th><th>Короб / Рейс</th><th>Статус</th></tr></thead>
+                  <tbody>
+                    ${DB.incidents.slice(0, 5).map(i => `
+                      <tr>
+                        <td class="mono"><b>${i.temp_barcode}</b></td>
+                        <td>${i.area_code}</td>
+                        <td class="mono">${i.box_number || "—"} / ${i.route_number || "—"}</td>
+                        <td>${statusBadge(i.status)}</td>
+                      </tr>
+                    `).join("")}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function handlePvzFileChange(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (!["image/jpeg", "image/png"].includes(file.type)) {
+        showToast("Ошибка безопасности: разрешены только файлы JPEG и PNG!");
+        e.target.value = "";
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        showToast("Ошибка: превышен лимит размера файла 5 МБ!");
+        e.target.value = "";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = ev => {
+        state.pvzPhotoPreview = ev.target.result;
+        state.pvzPhotoName = file.name;
+        state.pvzPhotoSize = file.size;
+        render();
+        showToast("Изображение добавлено к форме.");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleCreateLostRequest(e) {
+      e.preventDefault();
+      const route = document.getElementById("pvz-route").value.trim();
+      const client = document.getElementById("pvz-client").value.trim();
+      const sku = document.getElementById("pvz-sku").value.trim();
+      const desc = document.getElementById("pvz-desc").value.trim();
+      const reqId = state.nextReqId++;
+      DB.lost_requests.unshift({
+        request_id: reqId,
+        pvz_node_id: state.currentUser.node_id,
+        route_number: route,
+        client_id: client,
+        expected_sku: sku,
+        description: desc,
+        status: "OPEN",
+        created_at: new Date().toISOString()
+      });
+      if (state.pvzPhotoPreview) {
+        DB.media_files.unshift({
+          media_id: state.nextMediaId++,
+          incident_id: null,
+          request_id: reqId,
+          s3_key: `pvz/2026/12/req_${reqId}_${state.pvzPhotoName}`,
+          mime_type: "image/jpeg",
+          size_bytes: state.pvzPhotoSize,
+          uploaded_at: nowFormatted(),
+          preview: state.pvzPhotoPreview
+        });
+      }
+      render();
+      showToast(`Заявка о недостаче №${reqId} создана.`);
+    }
+
+    function renderPvzTab() {
+      const node = getNode(state.currentUser.node_id);
+      return `
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Заявка о расхождении на ПВЗ</div>
+                <div class="card-sub">Узел: ${node.node_code} (${node.name}) • Идентификатор клиента</div>
+              </div>
+              <span class="badge b-blue">ДОК-1</span>
+            </div>
+            <form onsubmit="handleCreateLostRequest(event)">
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Номер рейса доставки</label>
+                  <input id="pvz-route" value="R-88412" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Идентификатор клиента</label>
+                  <input id="pvz-client" value="CL-9077410" required />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Ожидаемый артикул (SKU из WMS Core)</label>
+                <input id="pvz-sku" value="249105882" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Описание недостачи и приметы товара</label>
+                <textarea id="pvz-desc" rows="3" required placeholder="Опишите цвет, размер, упаковку...">Недостача при приёмке короба: куртка демисезонная бежевая размер L</textarea>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Фотография товара / короба (JPEG/PNG до 5 МБ)</label>
+                <div style="display:flex;gap:12px;align-items:center;padding:10px;border:1px dashed #c4b5fd;border-radius:8px;background:#faf5ff;">
+                  <img src="${state.pvzPhotoPreview}" class="photo-thumb" alt="Превью фото" />
+                  <div style="flex:1;">
+                    <input type="file" accept="image/jpeg,image/png" onchange="handlePvzFileChange(event)" style="margin-bottom:6px;" />
+                    <div style="font-size:11px;color:#059669;">
+                      Загружено: <b>${state.pvzPhotoName}</b> (${Math.round(state.pvzPhotoSize/1024)} КБ)
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%;">Отправить заявку в КРО</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Открытые заявки о недостаче</div>
+                <div class="card-sub">Автоматически участвуют в скоринге АРМ КРО</div>
+              </div>
+              <span class="badge b-gray">${DB.lost_requests.length} шт.</span>
+            </div>
+            ${DB.lost_requests.map(r => {
+              const rn = getNode(r.pvz_node_id);
+              const mf = DB.media_files.find(m => m.request_id === r.request_id);
+              return `
+                <div class="cand-card">
+                  <div style="display:flex;gap:10px;align-items:flex-start;">
+                    ${mf ? `<img src="${mf.preview}" class="photo-thumb" alt="Фото" />` : ""}
+                    <div style="flex:1;">
+                      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                        <strong class="mono">#${r.request_id} • SKU ${r.expected_sku}</strong>
+                        ${statusBadge(r.status)}
+                      </div>
+                      <div style="font-size:12px;color:#374151;margin-bottom:4px;">${r.description}</div>
+                      <div style="font-size:11px;color:#6b7280;" class="mono">
+                        ${rn ? rn.node_code : ""} • Рейс ${r.route_number} • Клиент ${r.client_id}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function handleKroScan(e) {
+      e.preventDefault();
+      const val = document.getElementById("kro-scan-input").value.trim().toUpperCase();
+      state.kroScanInput = val;
+      if (!val.startsWith("OBZ-")) {
+        state.kroScanError = "Отсканируйте временный штрихкод с префиксом OBZ-.";
+        render();
+        return;
+      }
+      const found = DB.incidents.find(i => i.temp_barcode === val);
+      if (!found) {
+        state.kroScanError = `Карточка по временному ШК ${val} не найдена.`;
+        render();
+        return;
+      }
+      state.kroScanError = "";
+      state.selectedKroIncidentId = found.incident_id;
+      render();
+      showToast(`Загружена карточка ${val}, выполнен автоподбор совпадений.`);
+    }
+
+    function selectKroIncident(id) {
+      const inc = DB.incidents.find(i => i.incident_id === id);
+      if (inc) {
+        state.selectedKroIncidentId = id;
+        state.kroScanInput = inc.temp_barcode;
+        state.kroScanError = "";
+        render();
+      }
+    }
+
+    function openDok4Modal(incId, reqId, sku) {
+      const inc = DB.incidents.find(i => i.incident_id === incId);
+      const newBarcode = "WB-" + Math.floor(4000000000 + Math.random() * 5000000000);
+      document.getElementById("modal-root").innerHTML = `
+        <div class="modal-backdrop">
+          <div class="modal">
+            <div class="card-header" style="margin-bottom:10px;">
+              <div>
+                <div class="card-title" style="color:#065f46;">Оформление Акта идентификации (ДОК-4)</div>
+                <div class="card-sub">Перемаркировка и возврат товара в контур WMS Core</div>
+              </div>
+              <span class="badge b-green">ДОК-4</span>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Временный ШК инцидента</label>
+              <input value="${inc.temp_barcode}" disabled style="background:#f9fafb;" />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Восстановленный артикул (SKU)</label>
+                <input id="dok4-sku" value="${sku || ""}" placeholder="Введите SKU" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Новый рабочий ШК (WMS Core)</label>
+                <input id="dok4-bc" value="${newBarcode}" required />
+              </div>
+            </div>
+            <div class="label-box" style="margin-top:10px;">
+              <div class="label-top"><span>ООО «РВБ» • ВОЗВРАТ В ОБОРОТ</span><span>ДОК-4</span></div>
+              ${renderBarcodeSvg(newBarcode)}
+              <div class="label-code">${newBarcode}</div>
+              <div class="label-meta"><div><b>SKU:</b> ${sku || "—"}</div><div><b>Заявка:</b> #${reqId || "ручной"}</div></div>
+            </div>
+            <div class="modal-footer">
+              <button class="btn btn-outline" onclick="closeModal()">Отмена</button>
+              <button class="btn btn-success" onclick="confirmDok4(${incId}, ${reqId || "null"})">Подтвердить ДОК-4 и напечатать ШК</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function confirmDok4(incId, reqId) {
+      const sku = document.getElementById("dok4-sku").value.trim();
+      const newBc = document.getElementById("dok4-bc").value.trim();
+      const inc = DB.incidents.find(i => i.incident_id === incId);
+      inc.status = "IDENTIFIED";
+      if (reqId) {
+        const req = DB.lost_requests.find(r => r.request_id === reqId);
+        if (req) req.status = "MATCHED";
+      }
+      DB.resolution_acts.unshift({
+        act_id: state.nextActId++,
+        incident_id: incId,
+        matched_request_id: reqId,
+        closed_by: state.currentUser.user_id,
+        act_type: "DOK-4",
+        restored_sku: sku,
+        new_barcode: newBc,
+        closed_at: new Date().toISOString(),
+        duration_min: 6,
+        reason: ""
+      });
+      DB.barcode_history.unshift({
+        event_id: state.nextEventId++,
+        incident_id: incId,
+        tare_id: inc.tare_id,
+        node_id: inc.node_id,
+        employee_id: state.currentUser.employee_id,
+        event_type: "IDENTIFIED",
+        event_time: nowFormatted(),
+        comment: `Закрыт акт ДОК-4 (SKU ${sku}), печать нового ШК ${newBc}, отправлено в WMS Core`
+      });
+      closeModal();
+      render();
+      showToast(`Акт ДОК-4 оформлен! Товар ${inc.temp_barcode} возвращён в оборот с ШК ${newBc}.`);
+    }
+
+    function openDok5Modal(incId) {
+      const inc = DB.incidents.find(i => i.incident_id === incId);
+      document.getElementById("modal-root").innerHTML = `
+        <div class="modal-backdrop">
+          <div class="modal">
+            <div class="card-header" style="margin-bottom:10px;">
+              <div>
+                <div class="card-title" style="color:#991b1b;">Подтверждение Акта о неидентификации (ДОК-5)</div>
+                <div class="card-sub">После подтверждения карточка будет закрыта.</div>
+              </div>
+              <span class="badge b-red">ДОК-5</span>
+            </div>
+            <div class="banner banner-danger">
+              <div>Вы закрываете инцидент <b>${inc.temp_barcode}</b> без установления артикула. Товар будет переведён на длительное хранение / списание. Отменить запись в журнале <code>barcode_history</code> будет невозможно.</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Причина неидентификации</label>
+              <select id="dok5-reason">
+                <option>Отсутствуют совпадения по заявкам ПВЗ и каталогу WMS</option>
+                <option>Товар без опознавательных признаков, бирок и упаковки</option>
+                <option>Истёк регламентный срок хранения в зоне КРО</option>
+              </select>
+            </div>
+            <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;margin-top:8px;cursor:pointer;">
+              <input id="dok5-confirm" type="checkbox" style="width:auto;" />
+              <span>Подтверждаю перевод позиции в статус «Неидентифицированный товар» (ДОК-5)</span>
+            </label>
+            <div class="modal-footer">
+              <button class="btn btn-outline" onclick="closeModal()">Отмена</button>
+              <button class="btn btn-danger" onclick="confirmDok5(${incId})">Закрыть актом ДОК-5</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function confirmDok5(incId) {
+      if (!document.getElementById("dok5-confirm").checked) {
+        showToast("Отметьте галочку подтверждения для оформления акта ДОК-5.");
+        return;
+      }
+      const reason = document.getElementById("dok5-reason").value;
+      const inc = DB.incidents.find(i => i.incident_id === incId);
+      inc.status = "UNIDENTIFIED";
+      DB.resolution_acts.unshift({
+        act_id: state.nextActId++,
+        incident_id: incId,
+        matched_request_id: null,
+        closed_by: state.currentUser.user_id,
+        act_type: "DOK-5",
+        restored_sku: "",
+        new_barcode: "",
+        closed_at: new Date().toISOString(),
+        duration_min: 18,
+        reason
+      });
+      DB.barcode_history.unshift({
+        event_id: state.nextEventId++,
+        incident_id: incId,
+        tare_id: inc.tare_id,
+        node_id: inc.node_id,
+        employee_id: state.currentUser.employee_id,
+        event_type: "UNIDENTIFIED",
+        event_time: nowFormatted(),
+        comment: `Оформлен акт ДОК-5: ${reason}`
+      });
+      closeModal();
+      render();
+      showToast(`Оформлен акт ДОК-5 для ${inc.temp_barcode}.`);
+    }
+
+    function closeModal() { document.getElementById("modal-root").innerHTML = ""; }
+
+    function renderKroTab() {
+      const inc = DB.incidents.find(i => i.incident_id === state.selectedKroIncidentId) || DB.incidents[0];
+      const candidates = inc ? runMatchingEngine(inc) : [];
+      const history = inc ? DB.barcode_history.filter(h => h.incident_id === inc.incident_id) : [];
+      const tare = inc ? getTare(inc.tare_id) : null;
+      const node = inc ? getNode(inc.node_id) : null;
+      const isClosed = inc && ["IDENTIFIED", "UNIDENTIFIED"].includes(inc.status);
+
+      return `
+        <div class="card">
+          <form onsubmit="handleKroScan(event)" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <div style="flex:1;min-width:240px;">
+              <input id="kro-scan-input" value="${state.kroScanInput}" placeholder="Отсканируйте временный ШК (например, OBZ-SC04-261225-000018)" class="mono" />
+            </div>
+            <button type="submit" class="btn btn-primary">Найти и запустить автоподбор (matchingEngine)</button>
+            <button type="button" class="btn btn-outline" onclick="document.getElementById('kro-scan-input').value='WB-9991122';handleKroScan(event)">Тест ошибки префикса</button>
+          </form>
+          ${state.kroScanError ? `<div class="banner banner-danger" style="margin-top:10px;margin-bottom:0;">${state.kroScanError}</div>` : ""}
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Очередь на разбор в КРО</div>
+                <span class="badge b-amber">В работе: ${DB.incidents.filter(i => i.status === "IN_KRO").length}</span>
+              </div>
+              ${DB.incidents.slice(0, 5).map(i => `
+                <div class="queue-item ${inc && inc.incident_id === i.incident_id ? "selected" : ""}" onclick="selectKroIncident(${i.incident_id})">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <strong class="mono">${i.temp_barcode}</strong>
+                    ${statusBadge(i.status)}
+                  </div>
+                  <div style="font-size:12px;color:#4b5563;margin-top:3px;">${i.extra_attributes?.description || "—"}</div>
+                  <div style="font-size:11px;color:#6b7280;margin-top:2px;" class="mono">
+                    Участок: ${i.area_code} • Короб: ${i.box_number || "—"} • Рейс: ${i.route_number || "—"}
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+
+            ${inc ? `
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <div class="card-title">Карточка инцидента и лента истории ШК</div>
+                    <div class="card-sub">Журнал append-only (редактирование и удаление запрещены)</div>
+                  </div>
+                  ${statusBadge(inc.status)}
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12.5px;margin-bottom:14px;background:#f9fafb;padding:10px;border-radius:8px;">
+                  <div><b>Временный ШК:</b> <span class="mono">${inc.temp_barcode}</span></div>
+                  <div><b>Узел / Участок:</b> ${node ? node.node_code : ""} / ${inc.area_code}</div>
+                  <div><b>Тара:</b> <span class="mono">${tare ? tare.tare_barcode : "—"}</span></div>
+                  <div><b>Стол / Зона:</b> <span class="mono">${inc.workstation_code || "—"}</span></div>
+                  <div><b>Короб:</b> <span class="mono">${inc.box_number || "—"}</span></div>
+                  <div><b>Рейс:</b> <span class="mono">${inc.route_number || "—"}</span></div>
+                  <div style="grid-column:1/-1;"><b>Приметы (JSONB):</b> ${inc.extra_attributes?.description || "—"}</div>
+                </div>
+                <ul class="timeline">
+                  ${history.map(h => `
+                    <li>
+                      <div style="font-size:12px;"><b>${h.event_type}</b> <span class="mono" style="color:#6b7280;">• ${h.event_time} • ${h.employee_id}</span></div>
+                      <div style="font-size:12px;color:#374151;">${h.comment}</div>
+                    </li>
+                  `).join("")}
+                </ul>
+              </div>
+            ` : ""}
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Наиболее вероятные совпадения (до 10 заявок)</div>
+                <div class="card-sub">Формула (1): S = 45·M_рейс + 25·M_пвз + 15·M_время + 15·M_текст</div>
+              </div>
+              <span class="badge b-purple">Найдено: ${candidates.length}</span>
+            </div>
+
+            ${isClosed ? `
+              <div class="banner banner-success">Разбор по данной позиции уже завершён. Итоговый акт сформирован в таблице <code>resolution_acts</code>.</div>
+            ` : ""}
+
+            ${candidates.length === 0 ? `
+              <div class="banner banner-warn">Открытые заявки по данному СЦ за окно ±7 суток не найдены. Выполните ручной поиск по каталогу WMS Core либо оформите ДОК-5.</div>
+            ` : candidates.map((c, idx) => `
+              <div class="cand-card ${idx === 0 && c.total >= 70 ? "top" : ""}">
+                <div style="display:flex;gap:12px;align-items:flex-start;">
+                  ${c.media ? `<img src="${c.media.preview}" class="photo-thumb" alt="Фото ПВЗ" />` : ""}
+                  <div style="flex:1;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                      <strong class="mono">Заявка #${c.req.request_id} • SKU ${c.req.expected_sku}</strong>
+                      <span class="score-pill ${c.total >= 70 ? "" : (c.total >= 40 ? "mid" : "low")}">Совпадение: ${c.total} / 100</span>
+                    </div>
+                    <div style="font-size:12.5px;margin-top:4px;">${c.req.description}</div>
+                    <div class="breakdown">
+                      <span class="${c.sRoute > 0 ? "hit" : ""}">Рейс +${c.sRoute}</span>
+                      <span class="${c.sPvz >= 25 ? "hit" : ""}">ПВЗ/СЦ +${c.sPvz}</span>
+                      <span class="${c.sTime >= 15 ? "hit" : ""}">Время +${c.sTime}</span>
+                      <span class="${c.sText > 0 ? "hit" : ""}">Текст +${c.sText}</span>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;flex-wrap:wrap;gap:6px;">
+                      <span class="mono" style="font-size:11px;color:#6b7280;">${c.reqNode ? c.reqNode.node_code : ""} • Рейс ${c.req.route_number} • Клиент ${c.req.client_id}</span>
+                      ${!isClosed ? `<button class="btn btn-success btn-sm" onclick="openDok4Modal(${inc.incident_id}, ${c.req.request_id}, '${c.req.expected_sku}')">Подтвердить и оформить ДОК-4</button>` : ""}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `).join("")}
+
+            ${!isClosed && inc ? `
+              <div style="display:flex;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);flex-wrap:wrap;">
+                <button class="btn btn-outline" style="flex:1;" onclick="openDok4Modal(${inc.incident_id}, null, '')">Оформить ДОК-4 вручную</button>
+                <button class="btn btn-danger" style="flex:1;" onclick="openDok5Modal(${inc.incident_id})">Не опознано (Акт ДОК-5)</button>
+              </div>
+            ` : ""}
+          </div>
+        </div>
+      `;
+    }
+
+    function exportReportCsv() {
+      const rows = [["ID акта", "Тип акта", "Временный ШК", "Восстановленный SKU", "Новый ШК", "Время разбора (мин)", "Дата закрытия"]];
+      DB.resolution_acts.forEach(a => {
+        const inc = DB.incidents.find(i => i.incident_id === a.incident_id);
+        rows.push([a.act_id, a.act_type, inc ? inc.temp_barcode : "", a.restored_sku || "-", a.new_barcode || "-", a.duration_min, a.closed_at]);
+      });
+      const csv = "\uFEFF" + rows.map(r => r.join(";")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "rvb_sc04_obezlichka_report.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Сводный отчёт выгружен в файл rvb_sc04_obezlichka_report.csv!");
+    }
+
+    function renderAnalyticsTab() {
+      const dok4 = DB.resolution_acts.filter(a => a.act_type === "DOK-4").length;
+      const dok5 = DB.resolution_acts.filter(a => a.act_type === "DOK-5").length;
+      const totalClosed = dok4 + dok5;
+      const dId = totalClosed > 0 ? ((dok4 / totalClosed) * 100).toFixed(1) : "0.0";
+      const avgMin = totalClosed > 0 ? (DB.resolution_acts.reduce((s, a) => s + a.duration_min, 0) / totalClosed).toFixed(1) : "0";
+      const inQueue = DB.incidents.filter(i => i.status === "IN_KRO").length;
+
+      const areas = ["REPACK", "SORT", "STOCK", "PVZ"];
+      const areaNames = { REPACK: "Переупаковка (REPACK)", SORT: "Сортировка (SORT)", STOCK: "Склад (STOCK)", PVZ: "Пункты выдачи (PVZ)" };
+      const maxCount = Math.max(1, ...areas.map(a => DB.incidents.filter(i => i.area_code === a).length));
+
+      return `
+        <div class="grid-4">
+          <div class="kpi-card">
+            <div class="kpi-label">Доля опознанных позиций (D_ид)</div>
+            <div class="kpi-val" style="color:var(--success);">${dId}%</div>
+            <div class="kpi-hint">Формула (2): ${dok4} / (${dok4} + ${dok5}) × 100%</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Среднее время разбора в КРО</div>
+            <div class="kpi-val">${avgMin} мин</div>
+            <div class="kpi-hint">Было ~20 мин в процессе AS-IS</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Закрыто актами (ДОК-4 / ДОК-5)</div>
+            <div class="kpi-val">${dok4} / ${dok5}</div>
+            <div class="kpi-hint">Всего инцидентов в базе: ${DB.incidents.length}</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Остаток очереди на разбор КРО</div>
+            <div class="kpi-val" style="color:var(--warn);">${inQueue}</div>
+            <div class="kpi-hint">Локальный СЦ: SC04</div>
+          </div>
+        </div>
+
+        <div class="grid-2-eq">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Распределение инцидентов по участкам обнаружения</div>
+              <span class="badge b-purple">СЦ SC04</span>
+            </div>
+            ${areas.map(a => {
+              const cnt = DB.incidents.filter(i => i.area_code === a).length;
+              const pct = Math.round((cnt / maxCount) * 100);
+              return `
+                <div class="bar-row">
+                  <div class="bar-head"><span>${areaNames[a]}</span><span>${cnt} шт.</span></div>
+                  <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Реестр закрытых актов (resolution_acts)</div>
+                <div class="card-sub">Автоматический расчёт показателей смены</div>
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="exportReportCsv()">Экспорт CSV</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Акт</th><th>Временный ШК</th><th>Новый ШК / SKU</th><th>Время</th></tr></thead>
+                <tbody>
+                  ${DB.resolution_acts.map(a => {
+                    const inc = DB.incidents.find(i => i.incident_id === a.incident_id);
+                    return `
+                      <tr>
+                        <td><span class="badge ${a.act_type === "DOK-4" ? "b-green" : "b-red"}">${a.act_type}</span></td>
+                        <td class="mono">${inc ? inc.temp_barcode : ""}</td>
+                        <td class="mono">${a.act_type === "DOK-4" ? `${a.new_barcode}<br/><span style="color:#6b7280;">SKU ${a.restored_sku}</span>` : `<span style="color:#991b1b;">Не опознано</span>`}</td>
+                        <td>${a.duration_min} мин</td>
+                      </tr>
+                    `;
+                  }).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleUserActive(uid) {
+      const u = getUser(uid);
+      if (!u || u.user_id === state.currentUser.user_id) {
+        showToast("Нельзя деактивировать собственную текущую учётную запись.");
+        return;
+      }
+      u.is_active = !u.is_active;
+      render();
+      showToast(`Пользователь ${u.employee_id}: статус is_active изменён на ${u.is_active}. История операций сохранена.`);
+    }
+
+    function handleAddTare(e) {
+      e.preventDefault();
+      const code = document.getElementById("new-tare-code").value.trim().toUpperCase();
+      if (!code.startsWith("TARA-")) {
+        showToast("Код тары должен начинаться с префикса TARA-");
+        return;
+      }
+      DB.problem_tares.push({ tare_id: DB.problem_tares.length + 1, tare_barcode: code, node_id: 1, status: "OPEN" });
+      render();
+      showToast(`Добавлена проблемная тара ${code}.`);
+    }
+
+    function renderAdminAuditTab() {
+      const f = state.auditFilter.trim().toUpperCase();
+      const rows = DB.barcode_history.filter(h => {
+        if (!f) return true;
+        const inc = DB.incidents.find(i => i.incident_id === h.incident_id);
+        return (inc && inc.temp_barcode.includes(f)) || h.employee_id.includes(f) || h.event_type.includes(f);
+      });
+      return `
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Аудит неизменяемого журнала операций (barcode_history)</div>
+              <div class="card-sub">Контроль целостности истории перемещений временных штрихкодов</div>
+            </div>
+            <span class="badge b-red">APPEND-ONLY (только чтение)</span>
+          </div>
+          <div class="banner banner-warn">
+            <div>
+              <b>Журнал операций.</b> Для просмотра выберите событие или укажите код. Изменение записей через интерфейс недоступно.
+            </div>
+          </div>
+          <div style="margin-bottom:12px;max-width:380px;">
+            <input placeholder="Фильтр по временному ШК, ID сотрудника или событию..." value="${state.auditFilter}" oninput="state.auditFilter=this.value;render();" />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ID события</th><th>Время события</th><th>Временный ШК</th><th>Событие</th><th>Сотрудник</th><th>Комментарий</th></tr></thead>
+              <tbody>
+                ${rows.map(h => {
+                  const inc = DB.incidents.find(i => i.incident_id === h.incident_id);
+                  return `
+                    <tr>
+                      <td class="mono">#${h.event_id}</td>
+                      <td class="mono">${h.event_time}</td>
+                      <td class="mono"><b>${inc ? inc.temp_barcode : "-"}</b></td>
+                      <td><span class="badge b-purple">${h.event_type}</span></td>
+                      <td class="mono">${h.employee_id}</td>
+                      <td>${h.comment}</td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAdminUsersTab() {
+      return `
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Пользователи и ролевая модель доступа (users / roles)</div>
+              <div class="card-sub">Доступ по ролям • При блокировке сохраняется история действий</div>
+            </div>
+            <span class="badge b-purple">RBAC: 6 ролей</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ID сотрудника</th><th>Роль (RBAC)</th><th>Узел</th><th>Хеш пароля</th><th>Статус</th><th>Действие</th></tr></thead>
+              <tbody>
+                ${DB.users.map(u => {
+                  const r = getRole(u.role_id);
+                  const n = getNode(u.node_id);
+                  return `
+                    <tr>
+                      <td class="mono"><b>${u.employee_id}</b></td>
+                      <td>${r.title}</td>
+                      <td class="mono">${n.node_code}</td>
+                      <td class="mono" style="color:#6b7280;">$2b$10$••••••(bcrypt)</td>
+                      <td>${u.is_active ? `<span class="badge b-green">Активен</span>` : `<span class="badge b-red">Деактивирован</span>`}</td>
+                      <td><button class="btn btn-outline btn-sm" onclick="toggleUserActive(${u.user_id})">${u.is_active ? "Деактивировать" : "Активировать"}</button></td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderNsiTab() {
+      return `
+        <div class="grid-2-eq">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Справочник проблемной тары (problem_tares)</div>
+              <span class="badge b-purple">Спр.*</span>
+            </div>
+            <form onsubmit="handleAddTare(event)" style="display:flex;gap:8px;margin-bottom:12px;">
+              <input id="new-tare-code" placeholder="Новый код тары, напр. TARA-SC04-015" required />
+              <button type="submit" class="btn btn-primary btn-sm">Добавить</button>
+            </form>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>ID</th><th>Штрихкод тары</th><th>Узел</th><th>Статус</th></tr></thead>
+                <tbody>
+                  ${DB.problem_tares.map(t => `
+                    <tr>
+                      <td class="mono">${t.tare_id}</td>
+                      <td class="mono"><b>${t.tare_barcode}</b></td>
+                      <td class="mono">${getNode(t.node_id).node_code}</td>
+                      <td>${statusBadge(t.status)}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Справочник логистических узлов (logistics_nodes)</div>
+              <span class="badge b-gray">Справочник узлов</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Код узла</th><th>Тип</th><th>Наименование</th></tr></thead>
+                <tbody>
+                  ${DB.logistics_nodes.map(n => `
+                    <tr>
+                      <td class="mono"><b>${n.node_code}</b></td>
+                      <td><span class="badge b-blue">${n.node_type}</span></td>
+                      <td>${n.name}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    const TAB_META = {
+      register: "Регистрация товара",
+      pvz: "Заявки ПВЗ",
+      kro: "АРМ разбора КРО",
+      analytics: "Аналитика СЦ",
+      tares: "Справочник тары СЦ",
+      admin_audit: "Аудит журнала ШК (append-only)",
+      admin_users: "Пользователи и роли (RBAC)",
+      admin_nsi: "Справочники НСИ"
+    };
+
+    function render() {
+      const root = document.getElementById("app");
+      if (!state.currentUser) {
+        root.innerHTML = renderAuthScreen();
+        return;
+      }
+      const role = getRole(state.currentUser.role_id);
+      const node = getNode(state.currentUser.node_id);
+
+      let content = "";
+      if (state.activeTab === "register") content = renderRegisterTab();
+      else if (state.activeTab === "pvz") content = renderPvzTab();
+      else if (state.activeTab === "kro") content = renderKroTab();
+      else if (state.activeTab === "analytics") content = renderAnalyticsTab();
+      else if (state.activeTab === "tares" || state.activeTab === "admin_nsi") content = renderNsiTab();
+      else if (state.activeTab === "admin_audit") content = renderAdminAuditTab();
+      else if (state.activeTab === "admin_users") content = renderAdminUsersTab();
+
+      root.innerHTML = `
+        <header class="topbar">
+          <div class="brand">
+            <div class="brand-badge">ООО «РВБ»</div>
+            <div>
+              <div class="brand-title">Модуль учёта обезличенных товаров</div>
+              <div class="brand-sub">${role.title} • ${state.currentUser.employee_id} • Узел ${node.node_code}</div>
+            </div>
+          </div>
+
+          <div class="demo-bar">
+            <span class="demo-label">Демо-роли:</span>
+            ${DB.roles.map(r => `
+              <button class="role-chip ${r.role_id === role.role_id ? "active" : ""}" onclick="switchDemoRole('${r.role_code}')">
+                ${r.role_code === "REPACK" ? "Переупаковка" :
+                  r.role_code === "WAREHOUSE" ? "Склад" :
+                  r.role_code === "PVZ" ? "ПВЗ" :
+                  r.role_code === "KRO" ? "КРО" :
+                  r.role_code === "MANAGER" ? "Руководитель" : "Админ"}
+              </button>
+            `).join("")}
+          </div>
+
+          <div class="user-info">
+            <button class="btn-logout" onclick="logout()">Выход</button>
+          </div>
+        </header>
+
+        <main class="container">
+          <nav class="nav-tabs">
+            ${role.tabs.map(t => `
+              <button class="nav-tab ${state.activeTab === t ? "active" : ""}" onclick="state.activeTab='${t}';render();">
+                ${TAB_META[t]}
+              </button>
+            `).join("")}
+          </nav>
+          ${content}
+        </main>
+      `;
+    }
+
+    render();
+
+  </script>
+</body>
+</html>

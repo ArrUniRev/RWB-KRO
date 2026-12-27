@@ -1,0 +1,446 @@
+{
+  "roles": [
+    {
+      "role_id": 1,
+      "role_code": "REPACK",
+      "title": "Сотрудник переупаковки",
+      "tabs": [
+        "register"
+      ]
+    },
+    {
+      "role_id": 2,
+      "role_code": "WAREHOUSE",
+      "title": "Сотрудник склада / сортировки",
+      "tabs": [
+        "register"
+      ]
+    },
+    {
+      "role_id": 3,
+      "role_code": "PVZ",
+      "title": "Оператор ПВЗ",
+      "tabs": [
+        "pvz",
+        "register"
+      ]
+    },
+    {
+      "role_id": 4,
+      "role_code": "KRO",
+      "title": "Специалист КРО",
+      "tabs": [
+        "kro"
+      ]
+    },
+    {
+      "role_id": 5,
+      "role_code": "MANAGER",
+      "title": "Руководитель смены / участка",
+      "tabs": [
+        "analytics",
+        "tares"
+      ]
+    },
+    {
+      "role_id": 6,
+      "role_code": "ADMIN",
+      "title": "Администратор системы",
+      "tabs": [
+        "admin_audit",
+        "admin_users",
+        "admin_nsi"
+      ]
+    }
+  ],
+  "logistics_nodes": [
+    {
+      "node_id": 1,
+      "node_code": "SC04",
+      "node_type": "SC",
+      "parent_sc_id": 1,
+      "name": "СЦ Коледино-Локальный (SC04)"
+    },
+    {
+      "node_id": 2,
+      "node_code": "PVZ-1482",
+      "node_type": "PVZ",
+      "parent_sc_id": 1,
+      "name": "ПВЗ Подольск, ул. Кирова, 18"
+    },
+    {
+      "node_id": 3,
+      "node_code": "PVZ-1495",
+      "node_type": "PVZ",
+      "parent_sc_id": 1,
+      "name": "ПВЗ Климовск, пр-т 50-летия Октября"
+    },
+    {
+      "node_id": 4,
+      "node_code": "PVZ-1510",
+      "node_type": "PVZ",
+      "parent_sc_id": 1,
+      "name": "ПВЗ Щербинка, ул. Спортивная, 4"
+    }
+  ],
+  "problem_tares": [
+    {
+      "tare_id": 1,
+      "tare_barcode": "TARA-SC04-012",
+      "node_id": 1,
+      "status": "OPEN"
+    },
+    {
+      "tare_id": 2,
+      "tare_barcode": "TARA-SC04-013",
+      "node_id": 1,
+      "status": "IN_TRANSIT"
+    },
+    {
+      "tare_id": 3,
+      "tare_barcode": "TARA-SC04-014",
+      "node_id": 1,
+      "status": "OPEN"
+    }
+  ],
+  "users": [
+    {
+      "user_id": 1,
+      "employee_id": "EMP-104215",
+      "role_id": 1,
+      "node_id": 1,
+      "is_active": true
+    },
+    {
+      "user_id": 2,
+      "employee_id": "EMP-208411",
+      "role_id": 2,
+      "node_id": 1,
+      "is_active": true
+    },
+    {
+      "user_id": 3,
+      "employee_id": "EMP-315092",
+      "role_id": 3,
+      "node_id": 2,
+      "is_active": true
+    },
+    {
+      "user_id": 4,
+      "employee_id": "EMP-482910",
+      "role_id": 4,
+      "node_id": 1,
+      "is_active": true
+    },
+    {
+      "user_id": 5,
+      "employee_id": "EMP-500112",
+      "role_id": 5,
+      "node_id": 1,
+      "is_active": true
+    },
+    {
+      "user_id": 6,
+      "employee_id": "EMP-000001",
+      "role_id": 6,
+      "node_id": 1,
+      "is_active": true
+    }
+  ],
+  "incidents": [
+    {
+      "incident_id": 18,
+      "temp_barcode": "OBZ-SC04-261225-000018",
+      "node_id": 1,
+      "tare_id": 1,
+      "area_code": "REPACK",
+      "box_number": "BOX-849201",
+      "route_number": "R-88412",
+      "pvz_hint": "PVZ-1482",
+      "workstation_code": "TBL-14",
+      "extra_attributes": {
+        "description": "Кроссовки белые размер 41 текстиль в порванном пакете"
+      },
+      "status": "IN_KRO",
+      "created_at": "2026-12-25T08:15:00+03:00",
+      "created_by": 1
+    },
+    {
+      "incident_id": 19,
+      "temp_barcode": "OBZ-SC04-261225-000019",
+      "node_id": 1,
+      "tare_id": 2,
+      "area_code": "SORT",
+      "box_number": "",
+      "route_number": "R-88430",
+      "pvz_hint": "PVZ-1495",
+      "workstation_code": "SQ-07",
+      "extra_attributes": {
+        "description": "Термокружка стальная черная матовая 500 мл без этикетки"
+      },
+      "status": "IN_KRO",
+      "created_at": "2026-12-25T09:05:00+03:00",
+      "created_by": 2
+    },
+    {
+      "incident_id": 20,
+      "temp_barcode": "OBZ-SC04-261225-000020",
+      "node_id": 1,
+      "tare_id": 1,
+      "area_code": "STOCK",
+      "box_number": "",
+      "route_number": "",
+      "pvz_hint": "",
+      "workstation_code": "SQ-02",
+      "extra_attributes": {
+        "description": "Чехол силиконовый прозрачный без маркировки и упаковки"
+      },
+      "status": "IN_KRO",
+      "created_at": "2026-12-25T09:40:00+03:00",
+      "created_by": 2
+    },
+    {
+      "incident_id": 15,
+      "temp_barcode": "OBZ-SC04-261224-000015",
+      "node_id": 1,
+      "tare_id": 2,
+      "area_code": "REPACK",
+      "box_number": "BOX-841010",
+      "route_number": "R-88301",
+      "pvz_hint": "PVZ-1482",
+      "workstation_code": "TBL-08",
+      "extra_attributes": {
+        "description": "Худи синее хлопок размер M"
+      },
+      "status": "IDENTIFIED",
+      "created_at": "2026-12-24T11:10:00+03:00",
+      "created_by": 1
+    },
+    {
+      "incident_id": 16,
+      "temp_barcode": "OBZ-SC04-261224-000016",
+      "node_id": 1,
+      "tare_id": 2,
+      "area_code": "PVZ",
+      "box_number": "BOX-841220",
+      "route_number": "R-88315",
+      "pvz_hint": "PVZ-1495",
+      "workstation_code": "PVZ-1495",
+      "extra_attributes": {
+        "description": "Фен компактный дорожный розовый"
+      },
+      "status": "IDENTIFIED",
+      "created_at": "2026-12-24T13:20:00+03:00",
+      "created_by": 3
+    },
+    {
+      "incident_id": 17,
+      "temp_barcode": "OBZ-SC04-261224-000017",
+      "node_id": 1,
+      "tare_id": 2,
+      "area_code": "SORT",
+      "box_number": "",
+      "route_number": "",
+      "pvz_hint": "",
+      "workstation_code": "SQ-11",
+      "extra_attributes": {
+        "description": "Кабель USB без маркировки"
+      },
+      "status": "UNIDENTIFIED",
+      "created_at": "2026-12-24T15:00:00+03:00",
+      "created_by": 2
+    }
+  ],
+  "barcode_history": [
+    {
+      "event_id": 101,
+      "incident_id": 18,
+      "tare_id": 1,
+      "node_id": 1,
+      "employee_id": "EMP-104215",
+      "event_type": "CREATED",
+      "event_time": "2026-12-25 08:15:12",
+      "comment": "Автоподстановка переупаковки: стол TBL-14, короб BOX-849201"
+    },
+    {
+      "event_id": 102,
+      "incident_id": 18,
+      "tare_id": 1,
+      "node_id": 1,
+      "employee_id": "EMP-104215",
+      "event_type": "BOUND_TARE",
+      "event_time": "2026-12-25 08:15:28",
+      "comment": "Помещено в тару TARA-SC04-012"
+    },
+    {
+      "event_id": 103,
+      "incident_id": 18,
+      "tare_id": 1,
+      "node_id": 1,
+      "employee_id": "EMP-482910",
+      "event_type": "KRO_RECEIVED",
+      "event_time": "2026-12-25 09:50:04",
+      "comment": "Тара принята в зоне КРО СЦ SC04"
+    },
+    {
+      "event_id": 104,
+      "incident_id": 19,
+      "tare_id": 2,
+      "node_id": 1,
+      "employee_id": "EMP-208411",
+      "event_type": "CREATED",
+      "event_time": "2026-12-25 09:05:41",
+      "comment": "Зарегистрировано на сортировке SQ-07"
+    },
+    {
+      "event_id": 105,
+      "incident_id": 20,
+      "tare_id": 1,
+      "node_id": 1,
+      "employee_id": "EMP-208411",
+      "event_type": "CREATED",
+      "event_time": "2026-12-25 09:40:19",
+      "comment": "Зарегистрировано на складе SQ-02"
+    },
+    {
+      "event_id": 95,
+      "incident_id": 15,
+      "tare_id": 2,
+      "node_id": 1,
+      "employee_id": "EMP-482910",
+      "event_type": "IDENTIFIED",
+      "event_time": "2026-12-24 11:22:00",
+      "comment": "Оформлен акт ДОК-4, новый ШК WB-4092817263"
+    },
+    {
+      "event_id": 96,
+      "incident_id": 16,
+      "tare_id": 2,
+      "node_id": 1,
+      "employee_id": "EMP-482910",
+      "event_type": "IDENTIFIED",
+      "event_time": "2026-12-24 13:34:00",
+      "comment": "Оформлен акт ДОК-4, новый ШК WB-4092817991"
+    },
+    {
+      "event_id": 97,
+      "incident_id": 17,
+      "tare_id": 2,
+      "node_id": 1,
+      "employee_id": "EMP-482910",
+      "event_type": "UNIDENTIFIED",
+      "event_time": "2026-12-24 15:25:00",
+      "comment": "Оформлен акт ДОК-5 (недостаточно признаков)"
+    }
+  ],
+  "lost_requests": [
+    {
+      "request_id": 501,
+      "pvz_node_id": 2,
+      "route_number": "R-88412",
+      "client_id": "CL-9034182",
+      "expected_sku": "184920311",
+      "description": "Недостача в коробе: кроссовки белые текстиль размер 41, пакет был повреждён",
+      "status": "OPEN",
+      "created_at": "2026-12-25T09:10:00+03:00"
+    },
+    {
+      "request_id": 502,
+      "pvz_node_id": 3,
+      "route_number": "R-88430",
+      "client_id": "CL-9051204",
+      "expected_sku": "219400825",
+      "description": "Недостача по рейсу: термокружка черная стальная 500 мл матовая",
+      "status": "OPEN",
+      "created_at": "2026-12-25T09:30:00+03:00"
+    },
+    {
+      "request_id": 503,
+      "pvz_node_id": 2,
+      "route_number": "R-88419",
+      "client_id": "CL-9012771",
+      "expected_sku": "145009112",
+      "description": "Кроссовки спортивные черные размер 43",
+      "status": "OPEN",
+      "created_at": "2026-12-23T14:20:00+03:00"
+    },
+    {
+      "request_id": 504,
+      "pvz_node_id": 4,
+      "route_number": "R-88412",
+      "client_id": "CL-9088441",
+      "expected_sku": "309118200",
+      "description": "Рюкзак городской серый нейлон",
+      "status": "OPEN",
+      "created_at": "2026-12-25T08:50:00+03:00"
+    }
+  ],
+  "media_files": [
+    {
+      "media_id": 1,
+      "incident_id": null,
+      "request_id": 501,
+      "s3_key": "pvz/2026/12/req_501_sneakers.jpg",
+      "mime_type": "image/jpeg",
+      "size_bytes": 412800,
+      "uploaded_at": "2026-12-25 09:10:15",
+      "preview": [
+        "Кроссовки белые 41",
+        "SKU 184920311 • PVZ-1482",
+        "#7c3aed"
+      ]
+    },
+    {
+      "media_id": 2,
+      "incident_id": null,
+      "request_id": 502,
+      "s3_key": "pvz/2026/12/req_502_thermo.jpg",
+      "mime_type": "image/jpeg",
+      "size_bytes": 368400,
+      "uploaded_at": "2026-12-25 09:30:22",
+      "preview": [
+        "Термокружка 500 мл",
+        "SKU 219400825 • PVZ-1495",
+        "#2563eb"
+      ]
+    }
+  ],
+  "resolution_acts": [
+    {
+      "act_id": 1,
+      "incident_id": 15,
+      "matched_request_id": null,
+      "closed_by": 4,
+      "act_type": "DOK-4",
+      "restored_sku": "190223410",
+      "new_barcode": "WB-4092817263",
+      "closed_at": "2026-12-24T11:22:00+03:00",
+      "duration_min": 12,
+      "reason": ""
+    },
+    {
+      "act_id": 2,
+      "incident_id": 16,
+      "matched_request_id": null,
+      "closed_by": 4,
+      "act_type": "DOK-4",
+      "restored_sku": "281994002",
+      "new_barcode": "WB-4092817991",
+      "closed_at": "2026-12-24T13:34:00+03:00",
+      "duration_min": 14,
+      "reason": ""
+    },
+    {
+      "act_id": 3,
+      "incident_id": 17,
+      "matched_request_id": null,
+      "closed_by": 4,
+      "act_type": "DOK-5",
+      "restored_sku": "",
+      "new_barcode": "",
+      "closed_at": "2026-12-24T15:25:00+03:00",
+      "duration_min": 25,
+      "reason": "Отсутствуют опознавательные признаки и совпадения по заявкам"
+    }
+  ]
+}
