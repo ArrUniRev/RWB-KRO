@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+prototype/rvb_demo.html -text
+*.png binary
+*.pdf binary
